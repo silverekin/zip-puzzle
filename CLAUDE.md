@@ -57,6 +57,7 @@ every cell exactly once.
 
 - Code, comments and screen text are in English; reports to the user are in Turkish.
 - Numbers, path and empty cells must stay easy to read; the theme comes second.
+- A number tag stays inside its own stone and never covers Bao's face.
 - Do not add ads, sound, score, accounts, hints, downloaded files or other features
   that were not requested. Do not copy MeowZip or any known panda character.
 - `previews/` holds pictures for review and is not committed.

@@ -332,3 +332,15 @@ README'yi güncelle: oyunun yeni adı, menü ve kontroller, dosyalar, görseller
 7. **Kendi verdiğin kararlar**
 8. **`previews/` klasörünün tam yolu**
 9. **Dosya listesi, dal adı ve son commit**
+
+<!-- Prompt 4 -->
+
+Görev 4: Sayı etiketlerini düzelt. panda-theme dalında çalış, push etme, soru sorma. Bu mesajı PROMPTS.md dosyasına ekle.
+
+Sorun: Sayı etiketleri hücrenin sol üst köşesinden komşu hücrelere taşıyor. Bambu yenince sayının hangi hücreye ait olduğu anlaşılmıyor.
+
+İstenen: Etiketin tamamı kendi hücresinin sınırları içinde kalsın. Bambu, yenmiş kök, yol ve Bao hücredeyken de sayı okunsun; Bao'nun yüzünü kapatmasın. Gerekirse etiketi, bambuyu veya Bao'yu biraz küçült ya da kaydır.
+
+logic.py, levels.py, test_logic.py ve oynanışı değiştirme. Testleri çalıştır, previews/ görsellerini ve README ekran görüntüsünü yenile. 4x4 ve 7x7 bölümleri görüntüden kontrol et, sonra commit at.
+
+Rapor (Türkçe, kısa): ne değişti, test çıktısı, kalan sorunlar, son commit.

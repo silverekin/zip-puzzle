@@ -227,7 +227,7 @@ def draw_leaves(pen, bamboo, x, y, length, angles):
 def draw_bamboo(pen, bamboo):
     """Draw the bamboo of one cell. The cell is 100 x 100 units."""
     if bamboo["extra"] == "glow":
-        glow(pen, (250, 252, 214), 62, 52, 100, 210)
+        glow(pen, (250, 252, 214), 50, 50, 100, 210)
     for x, height, width in bamboo["stalks"]:
         foot = move_pen(pen, x, 92)
         if bamboo["shape"] == "shoot":
@@ -238,10 +238,10 @@ def draw_bamboo(pen, bamboo):
         for x, height, width in bamboo["stalks"]:
             top = 92 - height
             length = bamboo["leaf_length"]
-            if x < 60:
-                angles = [150, 105, -110]
-            elif x > 70:
-                angles = [50, 95, -120]
+            if x < 40:
+                angles = [115, 55, -105]
+            elif x > 60:
+                angles = [65, 125, -75]
             else:
                 angles = [-155, -30, 25]
             draw_leaves(pen, bamboo, x, top, min(length, 26), angles)
@@ -424,7 +424,8 @@ def get_small_bao(cell_size):
     key = ("small bao", cell_size)
     if key not in saved:
         pen = new_pen(cell_size, cell_size, cell_size / 100)
-        draw_panda(move_pen(pen, 50, 94, 0.72), bao_look())
+        # The number tag may cover the feet, but never the face.
+        draw_panda(move_pen(pen, 50, 81, 0.67), bao_look())
         saved[key] = finish(pen)
     return saved[key]
 
@@ -907,7 +908,7 @@ def get_number_tag(number, cell_size):
     """Return a round paper tag with a number on it."""
     key = ("tag", number, cell_size)
     if key not in saved:
-        radius = round(cell_size * 0.2)
+        radius = round(cell_size * 0.19)
         pen = new_pen(radius * 2, radius * 2)
         oval(pen, theme.INK, radius, radius, radius * 2, radius * 2)
         oval(pen, theme.PAPER, radius, radius, radius * 2 - 4, radius * 2 - 4)

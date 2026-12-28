@@ -52,13 +52,14 @@ SCARF_DARK = (50, 82, 128)
 # shape: "plain", "shoot" (young and pointed) or "bulge" (swollen between joints)
 # extra: "none", "stripes", "drops", "snow" or "glow"
 
-THREE_STALKS = [(51, 48, 10), (66, 66, 11), (81, 54, 10)]
-TWO_STALKS = [(56, 50, 14), (76, 64, 14)]
+# The number tag stands in front of the middle, so the stalks are spread out.
+THREE_STALKS = [(21, 54, 10), (50, 76, 11), (79, 62, 10)]
+TWO_STALKS = [(26, 54, 14), (74, 65, 14)]
 
 FRESH = {
     "stalk": (176, 216, 104), "dark": (116, 168, 62), "light": (214, 238, 150),
     "leaf": (134, 194, 74), "leaf_length": 15, "shape": "shoot", "extra": "none",
-    "stalks": [(51, 34, 18), (83, 40, 18), (67, 58, 21)],
+    "stalks": [(20, 42, 20), (80, 48, 20), (50, 72, 24)],
 }
 CLASSIC = {
     "stalk": (84, 160, 78), "dark": (44, 106, 52), "light": (140, 200, 120),

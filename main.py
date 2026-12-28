@@ -282,12 +282,15 @@ def draw_board(screen, game, bamboo, scene):
         art.paste(screen, image, left + col * cell_size, top + row * cell_size)
 
     x, y = game["bao_pos"]
-    art.paste(screen, art.get_small_bao(cell_size), x - cell_size * 0.4, y - cell_size * 0.5)
+    art.paste(screen, art.get_small_bao(cell_size), x - cell_size * 0.5, y - cell_size * 0.5)
 
     # The numbers are drawn last, so nothing can hide them.
     for row, col in level["numbers"]:
         tag = art.get_number_tag(level["numbers"][(row, col)], cell_size)
-        art.paste(screen, tag, left + col * cell_size + 4, top + row * cell_size + 4)
+        # The tag stands in the middle, near the lower edge of its own stone.
+        tag_x = left + (col + 0.5) * cell_size - tag.get_width() / 2
+        tag_y = top + (row + 0.95) * cell_size - tag.get_height()
+        art.paste(screen, tag, tag_x, tag_y)
 
 
 def draw_solved(screen, game, bamboo):

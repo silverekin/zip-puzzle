@@ -4,6 +4,8 @@ A small Zip (Numberlink) puzzle game written in Python with pygame. Bao, a littl
 
 The game was made as the bonus project for EE 103 Introduction to Programming at Izmir Institute of Technology.
 
+Author: Ekin (silverekin)
+
 ![Level 7, a red bamboo garden with a half-drawn path](docs/screenshot.png)
 
 ## Rules
@@ -79,7 +81,7 @@ On Windows, run `.venv\Scripts\python test_logic.py`.
 
 ## AI usage
 
-The code in this repository was written by [Claude Code](https://claude.com/claude-code). The planning, the prompts and the level data were prepared in a separate Claude chat.
+The code in this repository was written by [Claude Code](https://claude.com/claude-code). The planning, the prompts and the level data were prepared in a separate Claude chat. The narration draft and the editing of the demo video were also done with Claude.
 
 Three example prompts, shortened and translated from Turkish:
 

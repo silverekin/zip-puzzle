@@ -1,6 +1,8 @@
-# Zip puzzle (EE 103 bonus project)
+# Bao's Bamboo Garden (EE 103 bonus project)
 
-A Zip / Numberlink game in Python with pygame. One continuous path starts at 1,
+A Zip / Numberlink game in Python with pygame, with a panda theme. The plain version
+without the theme is the `simple-version` tag (`main` branch); the theme lives on the
+`panda-theme` branch. Do not merge them unless asked. One continuous path starts at 1,
 visits the numbers in order, ends at k, moves only up/down/left/right and fills
 every cell exactly once.
 
@@ -14,7 +16,9 @@ every cell exactly once.
 
 - `logic.py`: rules only, never imports pygame
 - `levels.py`: level data
-- `main.py`: window, drawing, mouse and keyboard
+- `main.py`: main loop, screens (`menu`, `game`, `ending`), mouse and keyboard
+- `art.py`: all drawings (garden, bamboo, pandas, buttons), made with pygame code only
+- `theme.py`: texts, colors, and the bamboo and scene settings of the ten levels
 - `test_logic.py`: plain `assert` tests, no pytest
 - `README.md`: how to play and run, AI usage; `docs/screenshot.png` is its image
 - `PROMPTS.md`: every user prompt, unchanged; append each new one
@@ -42,14 +46,19 @@ every cell exactly once.
 - Extend the path by dragging or clicking. Going back to the previous cell undoes a step.
 - Process the cells between two mouse positions so fast drags skip nothing.
 - R and the on-screen Restart button restart the level; both call `restart_level`.
-- "Solved!" shows above the board for about 1.5 s. The path is locked and restarting
-  is off, then the next level opens. Never use `time.sleep` or `pygame.time.wait`.
+- After a level the finished path shows for 0.7 s, then "Solved!" and Bao eating for
+  2.3 s. The path, R, Restart, Menu and Esc are off; a click while Bao eats opens the
+  next level. Never use `time.sleep` or `pygame.time.wait`.
+- Esc and the Menu button open the menu; Continue returns to the unfinished level.
+  Progress is not saved to a file.
 - A short end screen follows the last level. The window can be closed at any time.
 
 ## Working rules
 
 - Code, comments and screen text are in English; reports to the user are in Turkish.
-- Keep the look simple. Do not add ads, sound, score, accounts, hints, animal designs
-  or other features that were not requested. Do not copy MeowZip's visuals.
+- Numbers, path and empty cells must stay easy to read; the theme comes second.
+- Do not add ads, sound, score, accounts, hints, downloaded files or other features
+  that were not requested. Do not copy MeowZip or any known panda character.
+- `previews/` holds pictures for review and is not committed.
 - Do not push to GitHub or create a remote repository unless asked.
 - Do not say something works unless it was run.

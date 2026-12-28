@@ -1,37 +1,54 @@
-"""Zip puzzle: window, drawing, mouse and keyboard."""
+"""Bao's Bamboo Garden: main loop, screens, mouse and keyboard."""
 
 import pygame
-import pygame.gfxdraw
 
+import art
+import theme
 from levels import LEVELS
 from logic import can_move, is_solved
 
 # Layout (in pixels)
-WINDOW_WIDTH = 600
+WINDOW_WIDTH = 960
 WINDOW_HEIGHT = 720
 BOARD_TOP = 90
 BOARD_SIZE = 540  # largest board size; every level is scaled to fit in it
-HEADER_Y = 46  # middle of the row above the board
-RESTART_BUTTON = pygame.Rect(460, 26, 110, 40)
 
 FPS = 60
-SOLVED_TIME = 1500  # how long "Solved!" is shown, in milliseconds
+SHOW_PATH_TIME = 700  # the finished path is shown first, in milliseconds
+EATING_TIME = 2300  # then Bao eats his bamboo
 
-# Colors
-BACKGROUND = (246, 245, 241)
-CELL_COLOR = (255, 255, 255)
-FILLED_COLOR = (217, 236, 231)
-GRID_COLOR = (176, 182, 186)
-PATH_COLOR = (42, 143, 128)
-NUMBER_COLOR = (38, 50, 56)
-NUMBER_TEXT_COLOR = (255, 255, 255)
-TEXT_COLOR = (38, 50, 56)
-HINT_COLOR = (98, 108, 114)
-BUTTON_COLOR = (255, 255, 255)
-BUTTON_HOVER_COLOR = (217, 236, 231)
+# Buttons of every screen: name and place
+START_BUTTONS = [
+    ("Start Game", pygame.Rect(175, 446, 220, 50)),
+    ("Quit", pygame.Rect(175, 510, 220, 50)),
+]
+CONTINUE_BUTTONS = [
+    ("Continue", pygame.Rect(175, 446, 220, 50)),
+    ("Start Game", pygame.Rect(175, 510, 220, 50)),
+    ("Quit", pygame.Rect(175, 574, 220, 50)),
+]
+GAME_BUTTONS = [
+    ("Restart", pygame.Rect(530, 26, 110, 40)),
+    ("Menu", pygame.Rect(650, 26, 100, 40)),
+]
+ENDING_BUTTONS = [
+    ("Play Again", pygame.Rect(180, 644, 190, 48)),
+    ("Main Menu", pygame.Rect(385, 644, 190, 48)),
+    ("Quit", pygame.Rect(590, 644, 190, 48)),
+]
 
 
 # ---------- Game state ----------
+
+def new_game():
+    game = {
+        "running": True,
+        "screen": "menu",  # "menu", "game" or "ending"
+        "can_continue": False,  # True if there is an unfinished game
+    }
+    start_level(game, 0)
+    return game
+
 
 def start_level(game, level_index):
     """Open a level (or open it again) with only the cell of 1 on the path."""
@@ -44,25 +61,42 @@ def start_level(game, level_index):
     game["solved_at"] = None  # time when the level was solved
     game["dragging"] = False
     game["mouse_pos"] = None  # last mouse position of the current drag
+    game["bao_pos"] = cell_center(game["level"], game["path"][0])
+
+
+def start_first_level(game):
+    start_level(game, 0)
+    game["screen"] = "game"
+    game["can_continue"] = True
 
 
 def restart_level(game):
     """Restart the current level (used by the R key and the Restart button)."""
-    # The path must not change while "Solved!" is shown.
-    if game["finished"] or game["solved_at"] is not None:
-        return
-    start_level(game, game["level_index"])
+    if game["solved_at"] is None:
+        start_level(game, game["level_index"])
 
 
-def new_game():
-    game = {"finished": False}
-    start_level(game, 0)
-    return game
+def open_menu(game):
+    """Go to the menu (used by the Esc key and the Menu button)."""
+    if game["solved_at"] is None:
+        game["dragging"] = False
+        game["screen"] = "menu"
+
+
+def open_next_level(game):
+    """Open the next level, or the ending after the last level."""
+    if game["level_index"] + 1 < len(LEVELS):
+        start_level(game, game["level_index"] + 1)
+    else:
+        game["solved_at"] = None
+        game["dragging"] = False
+        game["can_continue"] = False
+        game["screen"] = "ending"
 
 
 def visit_cell(game, cell):
     """Undo or extend the path when the mouse reaches a cell."""
-    if game["finished"] or game["solved_at"] is not None:
+    if game["solved_at"] is not None:
         return
 
     path = game["path"]
@@ -74,17 +108,26 @@ def visit_cell(game, cell):
             game["solved_at"] = pygame.time.get_ticks()
 
 
+def is_eating(game):
+    """Return True while Bao is shown eating at the end of a level."""
+    if game["solved_at"] is None:
+        return False
+    return pygame.time.get_ticks() - game["solved_at"] >= SHOW_PATH_TIME
+
+
 def update(game):
-    """Open the next level when "Solved!" has been shown long enough."""
-    if game["finished"] or game["solved_at"] is None:
-        return
-    if pygame.time.get_ticks() - game["solved_at"] < SOLVED_TIME:
+    if game["screen"] != "game":
         return
 
-    if game["level_index"] + 1 < len(LEVELS):
-        start_level(game, game["level_index"] + 1)
-    else:
-        game["finished"] = True
+    # Bao moves a part of the way to the end of the path in every frame.
+    x, y = game["bao_pos"]
+    goal_x, goal_y = cell_center(game["level"], game["path"][-1])
+    game["bao_pos"] = (x + (goal_x - x) * 0.35, y + (goal_y - y) * 0.35)
+
+    if game["solved_at"] is not None:
+        passed = pygame.time.get_ticks() - game["solved_at"]
+        if passed >= SHOW_PATH_TIME + EATING_TIME:
+            open_next_level(game)
 
 
 # ---------- Board geometry ----------
@@ -111,6 +154,39 @@ def cell_center(level, cell):
     return x, y
 
 
+# ---------- Buttons ----------
+
+def get_buttons(game):
+    """Return the buttons of the open screen."""
+    if game["screen"] == "game":
+        return GAME_BUTTONS
+    if game["screen"] == "ending":
+        return ENDING_BUTTONS
+    if game["can_continue"]:
+        return CONTINUE_BUTTONS
+    return START_BUTTONS
+
+
+def press_button(game, name):
+    if name == "Start Game" or name == "Play Again":
+        start_first_level(game)
+    elif name == "Continue":
+        game["screen"] = "game"
+    elif name == "Restart":
+        restart_level(game)
+    elif name == "Menu" or name == "Main Menu":
+        open_menu(game)
+    elif name == "Quit":
+        game["running"] = False
+
+
+def draw_buttons(screen, game):
+    enabled = game["solved_at"] is None
+    for name, rect in get_buttons(game):
+        hovered = rect.collidepoint(pygame.mouse.get_pos()) and not game["dragging"]
+        art.draw_button(screen, rect, name, hovered, enabled)
+
+
 # ---------- Input ----------
 
 def drag_to(game, new_pos):
@@ -130,14 +206,29 @@ def drag_to(game, new_pos):
     game["mouse_pos"] = new_pos
 
 
+def handle_mouse_down(game, pos):
+    # While Bao is eating, a click only opens the next level.
+    if is_eating(game):
+        open_next_level(game)
+        return
+
+    for name, rect in get_buttons(game):
+        if rect.collidepoint(pos):
+            press_button(game, name)
+            return
+
+    if game["screen"] == "game":
+        game["dragging"] = True
+        game["mouse_pos"] = pos
+        visit_cell(game, cell_at(game["level"], pos))
+
+
 def handle_event(game, event):
-    if event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
-        if RESTART_BUTTON.collidepoint(event.pos):
-            restart_level(game)
-        else:
-            game["dragging"] = True
-            game["mouse_pos"] = event.pos
-            visit_cell(game, cell_at(game["level"], event.pos))
+    if event.type == pygame.QUIT:
+        game["running"] = False
+
+    elif event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
+        handle_mouse_down(game, event.pos)
 
     elif event.type == pygame.MOUSEBUTTONUP and event.button == 1:
         game["dragging"] = False
@@ -148,106 +239,107 @@ def handle_event(game, event):
         else:
             game["dragging"] = False  # released outside the window
 
-    elif event.type == pygame.KEYDOWN and event.key == pygame.K_r:
-        restart_level(game)
+    elif event.type == pygame.KEYDOWN and game["screen"] == "game":
+        if event.key == pygame.K_r:
+            restart_level(game)
+        elif event.key == pygame.K_ESCAPE:
+            open_menu(game)
 
 
-# ---------- Drawing ----------
+# ---------- Screens ----------
 
-def draw_text(screen, text, size, color, center):
-    font = pygame.font.Font(None, size)
-    image = font.render(text, True, color)
-    screen.blit(image, image.get_rect(center=center))
-
-
-def draw_circle(screen, center, radius, color):
-    """Draw a filled circle with a smooth edge."""
-    pygame.gfxdraw.aacircle(screen, center[0], center[1], radius, color)
-    pygame.gfxdraw.filled_circle(screen, center[0], center[1], radius, color)
+def draw_menu(screen):
+    art.paste(screen, art.get_background(theme.CLASSIC, theme.MORNING, "menu"), 0, 0)
+    art.paste(screen, art.get_menu_bao(), 545, 268)
+    art.draw_title(screen, theme.GAME_NAME, 88, (WINDOW_WIDTH // 2, 78))
+    art.draw_paper(screen, pygame.Rect(40, 218, 490, 200))
+    for i in range(len(theme.STORY)):
+        art.draw_text(screen, theme.STORY[i], 25, theme.INK, (285, 254 + i * 32))
 
 
-def draw_cells(screen, game):
-    level = game["level"]
-    left, top, cell_size = get_board(level)
-    for row in range(level["size"]):
-        for col in range(level["size"]):
-            x = left + col * cell_size
-            y = top + row * cell_size
-            color = CELL_COLOR
-            if (row, col) in game["path"]:
-                color = FILLED_COLOR
-            pygame.draw.rect(screen, color, (x, y, cell_size, cell_size))
-            # One extra pixel makes neighbouring cells share their border.
-            border = (x, y, cell_size + 1, cell_size + 1)
-            pygame.draw.rect(screen, GRID_COLOR, border, 1)
-
-    board_width = cell_size * level["size"]
-    frame = (left - 2, top - 2, board_width + 5, board_width + 5)
-    pygame.draw.rect(screen, GRID_COLOR, frame, 3)
-
-
-def draw_path(screen, game):
+def draw_board(screen, game, bamboo, scene):
     level = game["level"]
     path = game["path"]
-    cell_size = get_board(level)[2]
-    radius = cell_size // 6
+    left, top, cell_size = get_board(level)
+    size = level["size"]
+    art.paste(screen, art.get_tray(scene, cell_size * size), left - 20, top - 20)
 
-    # A circle on every cell gives the line round corners and ends.
+    for row in range(size):
+        for col in range(size):
+            color = scene["stone"]
+            if (row, col) in path:
+                color = scene["used"]
+            stone = art.get_stone(color, cell_size)
+            art.paste(screen, stone, left + col * cell_size, top + row * cell_size)
+
+    centers = []
     for cell in path:
-        draw_circle(screen, cell_center(level, cell), radius, PATH_COLOR)
+        centers.append(cell_center(level, cell))
+    art.draw_moss_path(screen, centers, cell_size)
 
-    for i in range(1, len(path)):
-        x1, y1 = cell_center(level, path[i - 1])
-        x2, y2 = cell_center(level, path[i])
-        if y1 == y2:
-            line = (min(x1, x2), y1 - radius, abs(x1 - x2) + 1, 2 * radius + 1)
-        else:
-            line = (x1 - radius, min(y1, y2), 2 * radius + 1, abs(y1 - y2) + 1)
-        pygame.draw.rect(screen, PATH_COLOR, line)
+    for row, col in level["numbers"]:
+        image = art.get_bamboo(bamboo, cell_size, (row, col) in path)
+        art.paste(screen, image, left + col * cell_size, top + row * cell_size)
 
+    x, y = game["bao_pos"]
+    art.paste(screen, art.get_small_bao(cell_size), x - cell_size * 0.4, y - cell_size * 0.5)
 
-def draw_numbers(screen, game):
-    level = game["level"]
-    cell_size = get_board(level)[2]
-    for cell in level["numbers"]:
-        center = cell_center(level, cell)
-        draw_circle(screen, center, cell_size * 3 // 10, NUMBER_COLOR)
-        text = str(level["numbers"][cell])
-        draw_text(screen, text, cell_size // 2, NUMBER_TEXT_COLOR, center)
+    # The numbers are drawn last, so nothing can hide them.
+    for row, col in level["numbers"]:
+        tag = art.get_number_tag(level["numbers"][(row, col)], cell_size)
+        art.paste(screen, tag, left + col * cell_size + 4, top + row * cell_size + 4)
 
 
-def draw_restart_button(screen, game):
-    color = BUTTON_COLOR
-    text_color = TEXT_COLOR
-    if game["solved_at"] is not None:
-        text_color = GRID_COLOR  # the button does not work at this moment
-    elif RESTART_BUTTON.collidepoint(pygame.mouse.get_pos()) and not game["dragging"]:
-        color = BUTTON_HOVER_COLOR
-    pygame.draw.rect(screen, color, RESTART_BUTTON, border_radius=10)
-    pygame.draw.rect(screen, GRID_COLOR, RESTART_BUTTON, 2, border_radius=10)
-    draw_text(screen, "Restart", 28, text_color, RESTART_BUTTON.center)
+def draw_solved(screen, game, bamboo):
+    """Show "Solved!" and Bao eating the bamboo of this level."""
+    passed = pygame.time.get_ticks() - game["solved_at"] - SHOW_PATH_TIME
+    panel = pygame.Rect(260, 140, 440, 440)
+    art.draw_paper(screen, panel)
+    art.draw_title(screen, "Solved!", 84, (panel.centerx, panel.top + 56))
+    part = min(1, passed / EATING_TIME)
+    art.draw_eating_bao(screen, bamboo, part, panel.centerx - 14, panel.bottom - 56)
+    art.draw_text(screen, "Click to go on", 24, theme.SOFT_INK, (panel.centerx, panel.bottom - 26))
+
+
+def draw_game(screen, game):
+    bamboo, scene = theme.GARDENS[game["level_index"] % len(theme.GARDENS)]
+    art.paste(screen, art.get_background(bamboo, scene, "game"), 0, 0)
+    art.draw_falling(screen, scene, pygame.time.get_ticks())
+
+    sign = pygame.Rect(210, 26, 170, 40)
+    title = "Level " + str(game["level_index"] + 1) + " / " + str(len(LEVELS))
+    art.draw_paper(screen, sign)
+    art.draw_text(screen, title, 32, theme.INK, sign.center)
+
+    draw_board(screen, game, bamboo, scene)
+    hint = pygame.Rect(180, 662, 600, 34)
+    art.draw_paper(screen, hint)
+    art.draw_text(screen, theme.HINT, 21, theme.SOFT_INK, hint.center)
+
+    if is_eating(game):
+        draw_solved(screen, game, bamboo)
+
+
+def draw_ending(screen):
+    scene = theme.FAMILY_DAY
+    time = pygame.time.get_ticks()
+    art.paste(screen, art.get_background(theme.GOLDEN, scene, "ending"), 0, 0)
+    art.draw_falling(screen, scene, time)
+    art.draw_family(screen, time)
+    paper = pygame.Rect(210, 32, 540, 112)
+    art.draw_paper(screen, paper)
+    art.draw_text(screen, theme.ENDING[0], 40, theme.TITLE_GREEN, (paper.centerx, 70))
+    art.draw_text(screen, theme.ENDING[1], 32, theme.INK, (paper.centerx, 112))
 
 
 def draw(screen, game):
-    screen.fill(BACKGROUND)
-    middle = WINDOW_WIDTH // 2
-
-    if game["finished"]:
-        center_y = WINDOW_HEIGHT // 2
-        draw_text(screen, "All levels solved!", 64, PATH_COLOR, (middle, center_y - 30))
-        draw_text(screen, "Close the window to exit.", 28, HINT_COLOR, (middle, center_y + 30))
+    if game["screen"] == "menu":
+        draw_menu(screen)
+    elif game["screen"] == "game":
+        draw_game(screen, game)
     else:
-        title = "Level " + str(game["level_index"] + 1) + " / " + str(len(LEVELS))
-        draw_text(screen, title, 38, TEXT_COLOR, (105, HEADER_Y))
-        draw_restart_button(screen, game)
-        draw_cells(screen, game)
-        draw_path(screen, game)
-        draw_numbers(screen, game)
-        hint = "Drag or click to draw   |   Go back to undo   |   Restart or R to start over"
-        draw_text(screen, hint, 24, HINT_COLOR, (middle, 676))
-        if game["solved_at"] is not None:
-            draw_text(screen, "Solved!", 60, PATH_COLOR, (middle + 32, HEADER_Y))
-
+        draw_ending(screen)
+    draw_buttons(screen, game)
     pygame.display.flip()
 
 
@@ -256,20 +348,17 @@ def draw(screen, game):
 def main():
     pygame.init()
     screen = pygame.display.set_mode((WINDOW_WIDTH, WINDOW_HEIGHT))
-    pygame.display.set_caption("Zip Puzzle")
+    pygame.display.set_caption(theme.GAME_NAME)
     clock = pygame.time.Clock()
     game = new_game()
 
-    running = True
-    while running:
+    while game["running"]:
         for event in pygame.event.get():
-            if event.type == pygame.QUIT:
-                running = False
-            else:
-                handle_event(game, event)
+            handle_event(game, event)
         update(game)
         draw(screen, game)
-        clock.tick(FPS)
+        # More exact than clock.tick, which gave only about 50 frames on macOS.
+        clock.tick_busy_loop(FPS)
 
     pygame.quit()
 

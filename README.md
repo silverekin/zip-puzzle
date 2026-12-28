@@ -1,8 +1,10 @@
-# Zip Puzzle
+# Bao's Bamboo Garden
 
-A small Zip (Numberlink) puzzle game written in Python with pygame. It was made as the bonus project for EE 103 Introduction to Programming at Izmir Institute of Technology.
+A small Zip (Numberlink) puzzle game written in Python with pygame. Bao, a little panda, collects bamboo for a hungry family in ten temple gardens. There is one rule: follow the numbers, and step on every stone just once.
 
-![A 6x6 level with a half-drawn path](docs/screenshot.png)
+The game was made as the bonus project for EE 103 Introduction to Programming at Izmir Institute of Technology.
+
+![Level 7, a red bamboo garden with a half-drawn path](docs/screenshot.png)
 
 ## Rules
 
@@ -12,7 +14,7 @@ Some cells of a square grid contain the numbers 1, 2, 3, ..., k. Draw one contin
 - moves only up, down, left or right,
 - fills every cell exactly once.
 
-There are 10 levels, from 4x4 to 7x7.
+There are 10 levels, from 4x4 to 7x7. Every level has its own bamboo and scenery.
 
 ## Install and run
 
@@ -41,11 +43,14 @@ py -3.13 -m venv .venv
 
 | Action | How |
 |---|---|
+| Start, continue or quit | Use the buttons of the main menu |
 | Extend the path | Drag with the left mouse button, or click a neighbouring cell |
 | Undo the last step | Go back to the previous cell |
 | Restart the level | Click the **Restart** button or press **R** |
+| Go back to the menu | Click the **Menu** button or press **Esc** |
+| Skip the eating scene | Click while Bao is eating |
 
-When a level is solved, "Solved!" appears and the next level opens by itself.
+When a level is solved, "Solved!" appears, Bao eats the bamboo and the next level opens by itself. After going back to the menu, **Continue** returns to the same level with the same path. Progress is lost when the game is closed.
 
 ## Files
 
@@ -53,10 +58,14 @@ When a level is solved, "Solved!" appears and the next level opens by itself.
 |---|---|
 | `logic.py` | Game rules, without pygame: `is_adjacent`, `can_move`, `is_solved` |
 | `levels.py` | Level data |
-| `main.py` | Window, drawing, mouse and keyboard |
+| `main.py` | Main loop, screens, mouse and keyboard |
+| `art.py` | Drawings: garden, bamboo, pandas and buttons |
+| `theme.py` | Texts, colors and the look of each level |
 | `test_logic.py` | Tests for the three logic functions |
 | `PROMPTS.md` | The prompts given to Claude Code |
 | `CLAUDE.md` | Project notes for Claude Code |
+
+All pictures are drawn with pygame code. The game uses no image, font or sound files.
 
 ## Tests
 

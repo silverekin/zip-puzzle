@@ -197,3 +197,138 @@ Geçici betikleri commit'e ekleme. Çalıştırmadığın bir şey için "çalı
 7. **`README.md` dosyasının tam içeriği**
 8. **GitHub hazırlığı:** `gh` yüklü mü, oturum açık mı (`gh auth status`; token gösterme), `git config user.name` ne, `git config user.email` ayarlı mı (adresi yazma)
 9. **Dosya listesi ve son commit**
+
+<!-- Prompt 3 -->
+
+# Görev 3: Panda teması, ana menü ve bitiş ekranı
+
+Oyun çalışıyor (commit `0bdb3ea`). Şimdi kuralları değiştirmeden ona bir tema, ana menü ve güzel bir son ekliyoruz.
+
+Çalışma şekli aynı: soru sorma, tek seferde bitir, test et, commit at. **GitHub'a push etme, uzak repo oluşturma, git kullanıcı ayarlarına ve eski commit'lere dokunma.** Bu mesajı değiştirmeden `PROMPTS.md` dosyasına ekle.
+
+## 0. Sade sürümü koru
+
+Ödev metni "animal designs" gibi bulmacayla ilgisiz özelliklerin atlanabileceğini söylüyor. Tema istenmezse sade sürüme dönebilmeliyiz:
+
+1. `0bdb3ea` commit'ine `simple-version` etiketi koy.
+2. `panda-theme` dalını aç ve bütün işi orada yap. `main` dalına dokunma, birleştirme yapma.
+3. Son commit `0bdb3ea` değilse veya uzak repo varsa mevcut durumdan devam et ve bunu raporda belirt.
+
+## 1. Değişmeyecekler
+
+- `logic.py`, `levels.py` ve `test_logic.py` aynen kalır.
+- Sürükleme, tıklama, geri alma, sayı sırası, R tuşu ve Restart düğmesi aynı davranır.
+- Çözülünce ekranda "Solved!" yazısı görünür ve sonraki bölüm kendiliğinden açılır.
+- Süs, okunaklılığın önüne geçmez: sayılar, yol ve boş hücreler her bölümde ilk bakışta ayırt edilir.
+
+## 2. Hikâye ve ekran metinleri
+
+Küçük panda Bao, aç ailesi için eski bir tapınağın bahçesinden bambu topluyor. Hikâye oyunun kuralını da açıklıyor: bahçedeki her taşa tam bir kez basılmalı.
+
+Oyunun adı: **Bao's Bamboo Garden**
+
+Ana menü metni:
+
+> Winter was long, and Bao's family is hungry.
+> Behind the old temple lie ten quiet bamboo gardens.
+> The gardener lets Bao in, with one rule:
+> "Follow the numbers, and step on every stone just once."
+
+Bitiş ekranı metni:
+
+> Ten gardens, one very full family.
+> Thank you for helping Bao!
+
+## 3. Ekranlar
+
+Üç ekran olsun: `menu`, `game`, `ending`. Hangisinin açık olduğunu basit bir değişkenle tut.
+
+**Ana menü**
+- Oyunun adı, hikâye, arkada bahçe manzarası ve Bao.
+- `Start Game` düğmesi 1. bölümden başlatır, `Quit` oyunu kapatır.
+- Yarım kalmış oyun varsa `Continue` düğmesi de görünür ve aynı bölüme, çizilmiş yolla birlikte döner. İlerlemeyi dosyaya kaydetme.
+
+**Oyun**
+- Bölüm numarası, `Restart` ve `Menu` düğmeleri, kısa kontrol bilgisi. Esc de menüye döner.
+
+**Bölüm sonu**
+- Önce tamamlanan yol yaklaşık 0,7 saniye görünür.
+- Sonra yaklaşık 2,3 saniye "Solved!" yazısıyla bambu yiyen Bao çıkar: ağzı oynasın, elindeki bambu kısalsın.
+- Bu sırada tahta, R, Restart ve Menu çalışmaz; pencere donmaz ve kapatılabilir. Pandanın göründüğü bölümde tıklamak doğrudan sonraki bölüme geçirir. Bu tıklama yeni bölümde yol çizmesin.
+- 10. bölümde de aynı animasyon oynar, ardından bitiş ekranı açılır.
+
+**Bitiş ekranı**
+- Bambuların arasında oturan, karnı tok ve mutlu panda ailesi: anne, baba, Bao ve bir yavru. Boyutları ve duruşları farklı olsun, yuvarlak karınlar ve gülen gözlerle. Hafif bir nefes alma hareketi ve yavaşça düşen yapraklar yeterli.
+- `Play Again` (1. bölümden), `Main Menu` ve `Quit` düğmeleri.
+
+Bütün düğmeler aynı düğme fonksiyonunu kullansın.
+
+## 4. Görünüm
+
+**Atmosfer:** sakin bir Japon tapınağı bahçesi. Tırmıklanmış açık renk kum, yosunlu taşlar, taş fener, arka planda tapınak çatısı, kenarlarda bambu. Yumuşak, doğal renkler. Süsler tahtanın dışında kalsın.
+
+**Pencere:** 960×720 piksel, sabit boyutlu. Tahta ortada, süsler yanlarda.
+
+**Tahta:** hücreler hafif yuvarlak köşeli bahçe taşları. Yol, belirgin ve kalın bir yosun yeşili şerit; geçilen taşların rengi de hafifçe değişsin.
+
+**Bao:** yolun ucundaki hücrede durur ve yol uzadıkça ilerler. Geçiş kısa ve yumuşak olabilir, ama girdiyi geciktirmesin.
+
+**Bambular:** sayılı her hücrede bambu ve okunaklı bir sayı etiketi. Bao oradan geçince bambu yenmiş, kısa bir köke dönüşsün; geri alınca eski hâline gelsin. Sayı her durumda okunsun, Bao aynı hücredeyken bile.
+
+**Her bölümün bambusu farklı:** renk, desen veya biçimle ayrılsın; sahnenin tonu da hafifçe değişsin.
+
+| Bölüm | Bambu | Sahne |
+|---|---|---|
+| 1 | Taze yeşil filizler | Sabah |
+| 2 | Klasik yeşil, uzun yapraklı | Gündüz |
+| 3 | Altın sarısı | Güneşli |
+| 4 | Sarı üzerine yeşil çizgili | İlkbahar, düşen pembe yapraklar |
+| 5 | Mavi-gri | Sisli |
+| 6 | Şişkin boğumlu | Yağmur sonrası |
+| 7 | Kızıl | Sonbahar |
+| 8 | Siyah saplı, yeşil yapraklı | Gün batımı |
+| 9 | Karlı | Kış |
+| 10 | Hafifçe parlayan, ay ışığı renginde | Gece |
+
+**Çizim kuralları**
+- Bütün görseller pygame ile kodda çizilsin. İnternetten görsel, yazı tipi veya ses indirme; ses ekleme. MeowZip'e veya bilinen bir panda karakterine benzetme.
+- Kenarlar pürüzsüz olsun: büyük boyutta çizip `pygame.transform.smoothscale` ile küçült.
+- Değişmeyen çizimleri bir kez hazırlayıp sakla; oyun akıcı kalsın.
+
+## 5. Dosyalar
+
+- `main.py`: ana döngü, ekranlar arası geçiş, fare ve klavye.
+- `art.py`: panda, bambu, bahçe ve düğme çizimleri.
+- `theme.py`: renkler, 10 bölümün bambu ve sahne ayarları, metinler.
+
+Bambuları 10 ayrı fonksiyonla değil, `theme.py` içindeki ayarları kullanan ortak bir çizim fonksiyonuyla yap. Kod giriş dersi seviyesinde, kısa fonksiyonlu ve anlaşılır olsun. Yeni kütüphane ekleme.
+
+README'yi güncelle: oyunun yeni adı, menü ve kontroller, dosyalar, görsellerin kodla çizildiği, yeni ekran görüntüsü. README'ye yazar adı ekleme.
+
+## 6. Doğrulama
+
+1. `test_logic.py` testlerini çalıştır. `git diff simple-version -- logic.py levels.py test_logic.py` boş olmalı.
+2. Penceresiz modda sahte olaylarla dene:
+   - Menüden başlayıp 10 bölümü çöz, bitiş ekranına ulaş.
+   - `Continue`, `Quit`, `Play Again`, `Main Menu` ve Esc'i dene.
+   - Restart, R, geri alma ve hızlı sürüklemenin hâlâ çalıştığını kontrol et.
+   - Bölüm sonunda tıklayıp geçince yeni bölümün yolunda yalnızca 1'in hücresi olmalı.
+3. Şu görüntüleri `previews/` klasörüne kaydet ve klasörü `.gitignore` dosyasına ekle:
+   - `menu.png`, `solved.png`, `ending.png`
+   - `levels.png`: 10 bölümün yarım çizilmiş yolla görüntüsü, tek resimde yan yana
+4. Görüntüleri aç ve eleştirel gözle incele. Pandalar gerçekten panda gibi ve sevimli mi, aile bir arada iyi duruyor mu, 10 bambu birbirinden ayrılıyor mu, sayılar 7x7 bölümlerde okunuyor mu, taşan veya üst üste binen bir şey var mı? Beğenmediğini düzeltip yeniden bak; en az iki tur yap.
+5. Kare hızını ölç, 60 FPS'e yakın olmalı.
+
+Çalıştırmadığın bir şey için "çalışıyor" deme. Geçici betikleri commit'e ekleme.
+
+## Rapor formatı (Türkçe)
+
+1. **Durum:** bitti / kısmen bitti / takıldı
+2. **Çalıştırma komutu**
+3. **Sade sürüme dönme komutu**
+4. **Test sonuçları:** komutlar ve gerçek çıktıları, kare hızı
+5. **Görsel inceleme:** her turda neyi beğenmeyip düzelttiğin, hâlâ zayıf duran yerler
+6. **Bilinen sorunlar ve denenemeyenler**
+7. **Kendi verdiğin kararlar**
+8. **`previews/` klasörünün tam yolu**
+9. **Dosya listesi, dal adı ve son commit**

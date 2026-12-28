@@ -16,6 +16,7 @@ every cell exactly once.
 - `levels.py`: level data
 - `main.py`: window, drawing, mouse and keyboard
 - `test_logic.py`: plain `assert` tests, no pytest
+- `README.md`: how to play and run, AI usage; `docs/screenshot.png` is its image
 - `PROMPTS.md`: every user prompt, unchanged; append each new one
 
 ## Data
@@ -40,8 +41,9 @@ every cell exactly once.
 
 - Extend the path by dragging or clicking. Going back to the previous cell undoes a step.
 - Process the cells between two mouse positions so fast drags skip nothing.
-- R restarts the level. "Solved!" shows for about 1.5 s, the path is locked, then the
-  next level opens. Never use `time.sleep` or `pygame.time.wait`.
+- R and the on-screen Restart button restart the level; both call `restart_level`.
+- "Solved!" shows above the board for about 1.5 s. The path is locked and restarting
+  is off, then the next level opens. Never use `time.sleep` or `pygame.time.wait`.
 - A short end screen follows the last level. The window can be closed at any time.
 
 ## Working rules

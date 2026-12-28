@@ -101,3 +101,99 @@ Reklam, ses, skor, hesap, ipucu, hayvan tasarımı veya istemediğim başka öze
 6. **Kendi verdiğin kararlar**
 7. **`logic.py` dosyasının tam içeriği**
 8. **Dosya listesi ve son commit**
+
+<!-- Prompt 2 -->
+
+# Görev 2: 10 bölüm, Restart düğmesi, README ve ödev şartlarının kontrolü
+
+İlk sürüm tamam (commit `729edde`). Şimdi oyunu ödevin istediği hâle getiriyoruz. Çalışma şekli aynı: soru sorma, tek seferde bitir, test et, commit at, GitHub'a push etme. Bu mesajı değiştirmeden `PROMPTS.md` dosyasına ekle.
+
+`logic.py` dosyasını değiştirme. İçinde gerçek bir hata bulursan düzeltmek yerine rapora yaz.
+
+## 1. Bölümler
+
+`levels.py` içindeki `LEVELS` listesini tam olarak buna çevir. İlk üç bölüm aynı, yedi yeni bölüm var. Hepsinin tek çözümü olduğu doğrulandı, sayıları değiştirme:
+
+```python
+LEVELS = [
+    {"size": 4, "numbers": {(1, 3): 1, (1, 2): 2, (2, 0): 3, (3, 2): 4}},
+    {"size": 4, "numbers": {(3, 3): 1, (2, 0): 2, (1, 3): 3, (0, 2): 4, (0, 1): 5}},
+    {"size": 5, "numbers": {(0, 2): 1, (0, 0): 2, (1, 2): 3, (2, 0): 4, (3, 2): 5, (0, 4): 6}},
+    {"size": 5, "numbers": {(4, 0): 1, (1, 2): 2, (0, 4): 3, (0, 2): 4, (1, 1): 5, (3, 3): 6}},
+    {"size": 5, "numbers": {(2, 2): 1, (0, 0): 2, (4, 1): 3, (0, 2): 4, (4, 2): 5}},
+    {"size": 6, "numbers": {(2, 5): 1, (5, 3): 2, (5, 1): 3, (0, 1): 4, (1, 0): 5, (1, 3): 6, (2, 2): 7, (1, 1): 8}},
+    {"size": 6, "numbers": {(3, 4): 1, (0, 5): 2, (5, 1): 3, (1, 1): 4, (3, 3): 5, (0, 2): 6, (2, 0): 7}},
+    {"size": 6, "numbers": {(5, 5): 1, (3, 2): 2, (5, 1): 3, (4, 5): 4, (1, 0): 5, (0, 3): 6, (2, 5): 7}},
+    {"size": 7, "numbers": {(1, 3): 1, (1, 6): 2, (1, 2): 3, (0, 0): 4, (3, 0): 5, (6, 5): 6, (4, 0): 7, (6, 4): 8, (4, 3): 9, (5, 1): 10}},
+    {"size": 7, "numbers": {(6, 2): 1, (6, 5): 2, (3, 1): 3, (6, 1): 4, (1, 0): 5, (3, 6): 6, (1, 5): 7, (0, 2): 8, (3, 5): 9}},
+]
+```
+
+4-10. bölümlerin çözümleri. Yol 1'in hücresinden başlar; U yukarı, D aşağı, L sol, R sağ. Bunları yalnızca doğrulamada kullan, oyun koduna ekleme:
+
+```
+4: RRRRUULLURRULLLLDRDLDRRR
+5: LUULDDDDRURRUULURRDDDDLL
+6: DDDLLLLLURRRRUUURULLLLLDDDRRRUULDLU
+7: UUURDDDDDLULDLULDLUURUURDDRUUULLLDD
+8: LLLUULDDLUUURRRDDRRULUULLLLURRRRRDD
+9: RRRULLLLDLULDDDRURRRRRDDDDLUUULLLDLLDDRRRRUULDLL
+10: RRRRULLLLUULDDDLUUUUUURDDRRDDRRRUULURULLLLDRRDDR
+```
+
+## 2. "Solved!" yazısı
+
+Yazı şu an tahtanın ortasını kapatıyor. Tahtanın üstündeki boş alana taşı ki tamamlanan yol görünsün. Belirgin olsun ve tahtayla çakışmasın. Süresi ve davranışı aynı kalsın.
+
+## 3. Ekranda "Restart" düğmesi
+
+Bölüm yalnızca R tuşuyla değil, ekrandaki bir düğmeye tıklanarak da yeniden başlatılabilmeli.
+
+- Tahtanın dışına, oyunun görünümüyle uyumlu ve üzerinde "Restart" yazan bir düğme koy. Tahtayla, bölüm numarasıyla, "Solved!" yazısıyla veya kontrol bilgisiyle çakışmasın.
+- Düğme ile R tuşu aynı fonksiyonu çağırsın, yeniden başlatma kodunu iki kez yazma.
+- Sol tıklamayla çalışsın. Fare üzerine gelince rengi hafifçe değişsin.
+- Düğmeye basmak yola hücre eklemesin veya sürükleme başlatmasın. Yol çizerken fare basılı hâlde düğmenin üzerinden geçerse bölüm yeniden başlamasın.
+- "Solved!" görünürken R tuşu gibi düğme de çalışmasın. Bitiş ekranında düğme görünmesin.
+- Alttaki kontrol bilgisini buna göre güncelle.
+
+## 4. README.md (İngilizce, kısa)
+
+- Oyunun ne olduğu ve kuralları
+- Kurulum ve çalıştırma: macOS/Linux ve Windows için komutlar. Python 3.13 öner ve `pygame==2.6.1` için Python 3.15'te hazır paket bulunmadığını yaz.
+- Kontroller (Restart düğmesi ve R tuşu dahil)
+- Dosya yapısı ve testlerin nasıl çalıştırıldığı
+- `AI usage` bölümü: kodu Claude Code'un yazdığını; planlamanın, prompt'ların ve bölüm verilerinin Claude sohbetinde hazırlandığını açıkça belirt. `PROMPTS.md` içindeki gerçek prompt'lardan 3 kısa örnek ver. Türkçeden kısaltılıp çevrildiklerini yaz ve tam metin için `PROMPTS.md` dosyasına bağlantı ver. Prompt uydurma.
+- Oyunun bir ekran görüntüsü. Görüntüyü `docs/screenshot.png` olarak kaydet; 6x6 bir bölüm yarım çizilmiş yolla görünsün.
+
+## 5. Doğrulama
+
+1. `test_logic.py` testlerini çalıştır.
+2. Geçici bir betikle 4-10. bölümlerin çözümlerini adım adım dene: her adımda `can_move` True, son adımdan önce `is_solved` False, sonda True olmalı.
+3. Penceresiz modda sahte fare olaylarıyla 10 bölümü baştan sona çöz ve bitiş ekranına ulaşıldığını kontrol et.
+4. Restart düğmesini sahte fare olaylarıyla dene: yarım yolda tıklayınca yol yalnızca 1'in hücresine dönmeli, sürüklerken üzerinden geçince bir şey olmamalı, "Solved!" sırasında çalışmamalı. R tuşunun hâlâ çalıştığını da kontrol et.
+5. 7x7 bölümün ve "Solved!" anının ekran görüntülerini incele: sayılar ve Restart düğmesi okunaklı mı, taşma veya çakışma var mı?
+6. README'deki macOS komutlarını geçici bir klasöre klonlanmış temiz bir kopyada dene.
+
+Geçici betikleri commit'e ekleme. Çalıştırmadığın bir şey için "çalışıyor" deme.
+
+## Rapor formatı (Türkçe)
+
+1. **Durum:** bitti / kısmen bitti / takıldı
+2. **Oyunu çalıştırma komutu**
+3. **Ödev şartları tablosu:** her şart için karşılandı mı, hangi dosyada, nasıl doğrulandı
+   - Python ve pygame
+   - en az 10 bölüm, giderek büyüyen ızgaralar
+   - sürükleme veya tıklama, yalnızca boş komşu hücreye hareket
+   - önceki hücreye dönünce geri alma
+   - sayılara sırayla ulaşma
+   - "Solved!" ve sonraki bölüme geçiş
+   - R ile yeniden başlatma (ek olarak ekrandaki Restart düğmesi)
+   - pygame'siz üç mantık fonksiyonu
+   - her fonksiyon için en az 3 `assert`
+   - README: çalıştırma, AI aracı, 2-3 örnek prompt
+4. **Test sonuçları:** komutlar ve gerçek çıktıları
+5. **Bilinen sorunlar ve denenemeyenler**
+6. **Kendi verdiğin kararlar**
+7. **`README.md` dosyasının tam içeriği**
+8. **GitHub hazırlığı:** `gh` yüklü mü, oturum açık mı (`gh auth status`; token gösterme), `git config user.name` ne, `git config user.email` ayarlı mı (adresi yazma)
+9. **Dosya listesi ve son commit**

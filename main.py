@@ -11,6 +11,8 @@ WINDOW_WIDTH = 600
 WINDOW_HEIGHT = 720
 BOARD_TOP = 90
 BOARD_SIZE = 540  # largest board size; every level is scaled to fit in it
+HEADER_Y = 46  # middle of the row above the board
+RESTART_BUTTON = pygame.Rect(460, 26, 110, 40)
 
 FPS = 60
 SOLVED_TIME = 1500  # how long "Solved!" is shown, in milliseconds
@@ -25,6 +27,8 @@ NUMBER_COLOR = (38, 50, 56)
 NUMBER_TEXT_COLOR = (255, 255, 255)
 TEXT_COLOR = (38, 50, 56)
 HINT_COLOR = (98, 108, 114)
+BUTTON_COLOR = (255, 255, 255)
+BUTTON_HOVER_COLOR = (217, 236, 231)
 
 
 # ---------- Game state ----------
@@ -40,6 +44,14 @@ def start_level(game, level_index):
     game["solved_at"] = None  # time when the level was solved
     game["dragging"] = False
     game["mouse_pos"] = None  # last mouse position of the current drag
+
+
+def restart_level(game):
+    """Restart the current level (used by the R key and the Restart button)."""
+    # The path must not change while "Solved!" is shown.
+    if game["finished"] or game["solved_at"] is not None:
+        return
+    start_level(game, game["level_index"])
 
 
 def new_game():
@@ -120,9 +132,12 @@ def drag_to(game, new_pos):
 
 def handle_event(game, event):
     if event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
-        game["dragging"] = True
-        game["mouse_pos"] = event.pos
-        visit_cell(game, cell_at(game["level"], event.pos))
+        if RESTART_BUTTON.collidepoint(event.pos):
+            restart_level(game)
+        else:
+            game["dragging"] = True
+            game["mouse_pos"] = event.pos
+            visit_cell(game, cell_at(game["level"], event.pos))
 
     elif event.type == pygame.MOUSEBUTTONUP and event.button == 1:
         game["dragging"] = False
@@ -134,9 +149,7 @@ def handle_event(game, event):
             game["dragging"] = False  # released outside the window
 
     elif event.type == pygame.KEYDOWN and event.key == pygame.K_r:
-        # The path must not change while "Solved!" is shown.
-        if not game["finished"] and game["solved_at"] is None:
-            start_level(game, game["level_index"])
+        restart_level(game)
 
 
 # ---------- Drawing ----------
@@ -203,12 +216,16 @@ def draw_numbers(screen, game):
         draw_text(screen, text, cell_size // 2, NUMBER_TEXT_COLOR, center)
 
 
-def draw_solved_message(screen):
-    box = pygame.Rect(0, 0, 300, 110)
-    box.center = (WINDOW_WIDTH // 2, BOARD_TOP + BOARD_SIZE // 2)
-    pygame.draw.rect(screen, CELL_COLOR, box, border_radius=16)
-    pygame.draw.rect(screen, PATH_COLOR, box, 4, border_radius=16)
-    draw_text(screen, "Solved!", 72, PATH_COLOR, box.center)
+def draw_restart_button(screen, game):
+    color = BUTTON_COLOR
+    text_color = TEXT_COLOR
+    if game["solved_at"] is not None:
+        text_color = GRID_COLOR  # the button does not work at this moment
+    elif RESTART_BUTTON.collidepoint(pygame.mouse.get_pos()) and not game["dragging"]:
+        color = BUTTON_HOVER_COLOR
+    pygame.draw.rect(screen, color, RESTART_BUTTON, border_radius=10)
+    pygame.draw.rect(screen, GRID_COLOR, RESTART_BUTTON, 2, border_radius=10)
+    draw_text(screen, "Restart", 28, text_color, RESTART_BUTTON.center)
 
 
 def draw(screen, game):
@@ -221,14 +238,15 @@ def draw(screen, game):
         draw_text(screen, "Close the window to exit.", 28, HINT_COLOR, (middle, center_y + 30))
     else:
         title = "Level " + str(game["level_index"] + 1) + " / " + str(len(LEVELS))
-        draw_text(screen, title, 48, TEXT_COLOR, (middle, 46))
+        draw_text(screen, title, 38, TEXT_COLOR, (105, HEADER_Y))
+        draw_restart_button(screen, game)
         draw_cells(screen, game)
         draw_path(screen, game)
         draw_numbers(screen, game)
-        hint = "Drag or click to draw   |   Go back to undo   |   R: restart"
+        hint = "Drag or click to draw   |   Go back to undo   |   Restart or R to start over"
         draw_text(screen, hint, 24, HINT_COLOR, (middle, 676))
         if game["solved_at"] is not None:
-            draw_solved_message(screen)
+            draw_text(screen, "Solved!", 60, PATH_COLOR, (middle + 32, HEADER_Y))
 
     pygame.display.flip()
 
